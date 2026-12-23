@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Front’N Investment — pannello Versione C</title>
+<title>Front’N Investment — pannello</title>
 <link rel="icon" type="image/svg+xml" href="img/icona.svg">
 <meta name="theme-color" content="#213343">
 <meta name="robots" content="noindex">
@@ -28,6 +28,11 @@ strong,b,h1,h2,h3,label,button{font-weight:500}
 .testata .spazio{flex:1}
 .testata button{background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;min-height:36px;padding:.3rem .8rem;font-size:.85rem}
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.testata .scegli{display:flex;gap:.25rem;border-left:1px solid rgba(255,255,255,.22);padding-left:.8rem}
+.testata .scegli button{border-color:transparent;color:var(--latoink);white-space:nowrap}
+.testata .scegli button:hover{background:rgba(255,255,255,.07);color:#fff}
+.testata .scegli button.su{background:rgba(255,255,255,.14);color:#fff}
+@media(max-width:480px){.testata{gap:.4rem;padding:.6rem .7rem}.testata .scegli{padding-left:.4rem;gap:0}.testata .scegli button,.testata #b-esci-top{padding:.3rem .55rem;font-size:.8rem}.logo img{height:30px}}
 main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:1.2rem 1rem 2rem}
 .diritti{padding:.9rem 1rem 1.1rem;text-align:center;font-size:.78rem;color:var(--ink2)}
 /* con modifiche da salvare la barra in basso non deve coprirlo */
@@ -53,6 +58,7 @@ button:focus-visible{outline:3px solid var(--blu2);outline-offset:1px}
 .unita{color:var(--ink2);font-size:.85rem;white-space:nowrap}
 .interr{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--linea)}
 .interr:last-child{border-bottom:0}
+.interr>.stato{flex:none}
 .interr>span{font-size:.92rem}
 .interr small{display:block;font-weight:300;color:var(--ink2);font-size:.8rem;margin-top:.1rem}
 .sw{appearance:none;-webkit-appearance:none;width:46px;min-width:46px;height:26px;min-height:26px;border-radius:999px;background:#cbd6e2;position:relative;cursor:pointer;padding:0;border:0}
@@ -112,9 +118,10 @@ input.attesa,select.attesa,textarea.attesa{border-color:var(--att);box-shadow:0 
 </head>
 <body>
 <header class="testata">
-<a class="logo" href="#" aria-label="Front’N Investment, pannello della Versione C">
+<a class="logo" href="#" aria-label="Front’N Investment, pannello di controllo">
 <img src="img/logo.svg" alt="Front’N Investment" height="44">
-<span><b>Versione C</b><small>pannello di controllo</small></span></a>
+</a>
+<nav class="scegli nascosto" id="scegli" aria-label="Pannelli"><button type="button" data-p="versione-c">Versione C</button><button type="button" data-p="azioni">Azioni</button></nav>
 <span class="spazio"></span>
 <button id="b-esci-top" class="nascosto" type="button">Esci</button>
 </header>
@@ -234,15 +241,40 @@ function apriModale(h){ $("modale-dentro").innerHTML = h; $("modale").classList.
 function chiudiModale(){ $("modale").classList.remove("su"); }
 
 /* ---------------------------------------------------------- avvio */
-function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); $("b-esci-top").classList.toggle("nascosto", v !== "v-pannello"); }
+function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); $("b-esci-top").classList.toggle("nascosto", v !== "v-pannello"); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); }
 /* il pannello vero sta nel repository privato: si carica solo con un token valido */
 const S = {$, esc, leggiMem, scriviMem, leggiFile, scriviFile, spiegaErrore, apriModale, chiudiModale, esci, get scadenzaToken(){ return scadenzaToken; }};
-async function avvia(){
-  const {testo} = await leggiFile("pannello/app.js");
-  const nuova = new Function("S", testo + "\n//# sourceURL=pannello.js")(S);
+const PANNELLI = {"versione-c":"pannello/app.js", "azioni":"azioni/pannello.js"};
+let quale = "versione-c";
+async function avvia(nome){
+  if (!nome) { const m = leggiMem() || {}; nome = PANNELLI[m.pannello] ? m.pannello : "versione-c"; }
+  const {testo} = await leggiFile(PANNELLI[nome]);
+  if (app) { app.chiudi(); app = null; }
+  const nuova = new Function("S", testo + `\n//# sourceURL=${nome}.js`)(S);
   try { await nuova.carica(); } catch(e){ nuova.chiudi(); throw e; }
-  app = nuova;
+  app = nuova; quale = nome;
+  document.querySelectorAll("#scegli button").forEach(b => { const su = b.dataset.p === nome; b.classList.toggle("su", su); if (su) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
+async function cambia(nome){
+  if (nome === quale && app) return;
+  const prima = quale, bottoni = document.querySelectorAll("#scegli button");
+  bottoni.forEach(b => b.disabled = true);
+  try {
+    await avvia(nome); app.disegna(); window.scrollTo({top:0});
+    const m = leggiMem(); if (m) { m.pannello = nome; scriviMem(m); }
+  } catch(e){
+    if (!app) { try { await avvia(prima); app.disegna(); } catch(x){ esci(); } }
+    apriModale(`<h2>Non riesco ad aprire il pannello</h2><p>${esc(spiegaErrore(e))}</p><div class="bottoni"><button class="sec" id="m-no">Chiudi</button></div>`);
+    $("m-no").onclick = chiudiModale;
+  } finally { bottoni.forEach(b => b.disabled = false); }
+}
+document.querySelectorAll("#scegli button").forEach(b => b.addEventListener("click", () => {
+  const nome = b.dataset.p, n = app && app.daSalvare ? app.daSalvare() : 0;
+  if (nome === quale || !n) return cambia(nome);
+  apriModale(`<h2>${n === 1 ? "C'è una modifica" : `Ci sono ${n} modifiche`} da convalidare</h2><p>Se cambi pannello adesso ${n === 1 ? "va persa" : "vanno perse"}.</p><div class="bottoni"><button class="ko" id="m-si">Cambia e scarta</button><button class="sec" id="m-no">Resta qui</button></div>`);
+  $("m-no").onclick = chiudiModale; $("m-no").focus();
+  $("m-si").onclick = () => { chiudiModale(); cambia(nome); };
+}));
 function esci(){ if (app) app.chiudi(); app = null; token = null; chiudiModale(); $("modale-dentro").innerHTML = ""; vista("v-entra"); }
 $("b-imposta").addEventListener("click", async () => {
   const m = $("m-imposta"), t = $("i-token").value.trim(), p = $("i-pass").value, r = $("i-repo").value.trim();
