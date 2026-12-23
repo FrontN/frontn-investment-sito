@@ -211,8 +211,8 @@ async function apri(scatola, password){
 }
 
 /* ---------------------------------------------------------- GitHub */
-async function gh(percorso, opzioni = {}){
-  const r = await fetch(`https://api.github.com/repos/${repo}/contents/${percorso}`, {
+async function gh(percorso, opzioni = {}, dove = repo){
+  const r = await fetch(`https://api.github.com/repos/${dove}/contents/${percorso}`, {
     ...opzioni, cache:"no-store",
     headers:{"Authorization":`Bearer ${token}`, "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28", ...(opzioni.headers||{})}});
   const sc = r.headers.get("github-authentication-token-expiration");
@@ -225,9 +225,9 @@ async function gh(percorso, opzioni = {}){
 }
 const daB64 = s => new TextDecoder().decode(deb64(s.replace(/\n/g, "")));
 const aB64 = s => { const by = new TextEncoder().encode(s); let t = ""; for (let i = 0; i < by.length; i += 0x8000) t += String.fromCharCode(...by.subarray(i, i + 0x8000)); return btoa(t); };
-async function leggiFile(p){ const f = await gh(p); return {testo: daB64(f.content), sha: f.sha}; }
-async function scriviFile(p, testo, sha, messaggio){
-  return gh(p, {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({message: messaggio, content: aB64(testo), sha})});
+async function leggiFile(p, dove){ const f = await gh(p, {}, dove); return {testo: daB64(f.content), sha: f.sha}; }
+async function scriviFile(p, testo, sha, messaggio, dove){
+  return gh(p, {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({message: messaggio, content: aB64(testo), sha})}, dove);
 }
 function spiegaErrore(e){
   if (e.status === 401) return "GitHub non accetta il token: è scaduto o è stato cancellato. Premi «Dimentica il token» e creane uno nuovo.";
@@ -245,13 +245,17 @@ function chiudiModale(){ $("modale").classList.remove("su"); }
 function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); $("b-esci-top").classList.toggle("nascosto", v !== "v-pannello"); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); }
 /* il pannello vero sta nel repository privato: si carica solo con un token valido */
 const S = {$, esc, leggiMem, scriviMem, leggiFile, scriviFile, spiegaErrore, apriModale, chiudiModale, esci, get scadenzaToken(){ return scadenzaToken; }};
+/* «casa» = Front’N Investment (pannelli e numeri); l'altro repository è quello dello script, scelto alla prima configurazione */
+const CASA = "FrontN/frontn-investment", DI_CASA = ["crypto", "azioni"];
 const PANNELLI = {"crypto":["pannelli/comune.js", "pannelli/crypto.js"], "azioni":["pannelli/comune.js", "pannelli/azioni.js"], "versione-c":["pannello/app.js"]};
 let quale = "crypto";
 async function avvia(nome){
   if (!nome) { const m = leggiMem() || {}; nome = PANNELLI[m.pannello] ? m.pannello : "crypto"; }
-  const testo = (await Promise.all(PANNELLI[nome].map(leggiFile))).map(f => f.testo).join("\n");
+  const dove = DI_CASA.includes(nome) ? CASA : repo;
+  const testo = (await Promise.all(PANNELLI[nome].map(p => leggiFile(p, dove)))).map(f => f.testo).join("\n");
   if (app) { app.chiudi(); app = null; }
-  const nuova = new Function("S", testo + `\n//# sourceURL=${nome}.js`)(S);
+  const strumenti = Object.create(S, {leggiFile:{value: p => leggiFile(p, dove)}, scriviFile:{value: (p, t, sha, m) => scriviFile(p, t, sha, m, dove)}, leggiVersioneC:{value: p => leggiFile(p)}});
+  const nuova = new Function("S", testo + `\n//# sourceURL=${nome}.js`)(strumenti);
   try { await nuova.carica(); } catch(e){ nuova.chiudi(); throw e; }
   app = nuova; quale = nome;
   document.querySelectorAll("#scegli button").forEach(b => { const su = b.dataset.p === nome; b.classList.toggle("su", su); if (su) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
