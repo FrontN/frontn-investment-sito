@@ -35,7 +35,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .quante{display:inline-block;min-width:1.35em;margin-left:.45rem;padding:0 .35em;border-radius:999px;background:var(--acc);color:#213343;font-size:.75rem;font-weight:600;line-height:1.35rem;text-align:center}
 /* su telefono i pannelli vanno su una riga loro */
 @media(max-width:700px){.testata:has(.scegli:not(.nascosto)){flex-wrap:wrap;padding-bottom:.35rem}.testata .scegli{order:9;flex:1 0 100%;border-left:0;padding-left:0;overflow-x:auto;scrollbar-width:none}.testata .scegli::-webkit-scrollbar{display:none}.testata .scegli button{flex:1 0 auto;padding:.3rem .6rem;min-height:40px}.logo img{height:34px}.schede{top:102px!important}}
-@media(max-width:480px){.testata .scegli{gap:0;justify-content:space-between}.testata .scegli button{padding:.3rem .45rem;font-size:.79rem;min-height:40px}.quante{margin-left:.3rem;min-width:1.25em;font-size:.72rem}}
+@media(max-width:480px){.testata .scegli{gap:0;justify-content:space-between}.testata .scegli button{padding:.3rem .45rem;font-size:.79rem;min-height:40px}.lungo{display:none}.quante{margin-left:.3rem;min-width:1.25em;font-size:.72rem}}
 main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:1.2rem 1rem 2rem}
 .diritti{padding:.9rem 1rem 1.1rem;text-align:center;font-size:.78rem;color:var(--ink2)}
 /* con modifiche da salvare la barra in basso non deve coprirlo */
@@ -124,7 +124,7 @@ input.attesa,select.attesa,textarea.attesa{border-color:var(--att);box-shadow:0 
 <a class="logo" href="#" aria-label="Front’N Investment, pannello di controllo">
 <img src="img/logo.svg" alt="Front’N Investment" height="44">
 </a>
-<nav class="scegli nascosto" id="scegli" aria-label="Pannelli"><button type="button" data-p="crypto">Crypto</button><button type="button" data-p="azioni">Azioni</button><button type="button" data-p="versione-c">Controllo versione C</button><button type="button" data-p="chiavi">Chiavi<b class="quante nascosto" id="n-chiavi"></b></button></nav>
+<nav class="scegli nascosto" id="scegli" aria-label="Pannelli"><button type="button" data-p="patrimonio">Patrimonio</button><button type="button" data-p="crypto">Crypto</button><button type="button" data-p="azioni">Azioni</button><button type="button" data-p="versione-c" aria-label="Controllo versione C">Controllo<span class="lungo">&nbsp;versione C</span></button><button type="button" data-p="chiavi">Chiavi<b class="quante nascosto" id="n-chiavi"></b></button></nav>
 <span class="spazio"></span>
 <button id="b-esci-top" class="nascosto" type="button">Esci</button>
 </header>
@@ -244,12 +244,12 @@ function apriModale(h){ $("modale-dentro").innerHTML = h; $("modale").classList.
 function chiudiModale(){ $("modale").classList.remove("su"); }
 
 /* ---------------------------------------------------------- avvio */
-function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); $("b-esci-top").classList.toggle("nascosto", v !== "v-pannello"); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); }
+function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); $("b-esci-top").classList.toggle("nascosto", v !== "v-pannello"); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); window.scrollTo({top:0}); }
 /* il pannello vero sta nel repository privato: si carica solo con un token valido */
 const S = {$, esc, leggiMem, scriviMem, leggiFile, scriviFile, spiegaErrore, apriModale, chiudiModale, esci, segnaChiavi, get scadenzaToken(){ return scadenzaToken; }};
 /* «casa» = Front’N Investment (pannelli e numeri); l'altro repository è quello dello script, scelto alla prima configurazione */
-const CASA = "FrontN/frontn-investment", DI_CASA = ["crypto", "azioni", "chiavi"];
-const PANNELLI = {"crypto":["pannelli/comune.js", "pannelli/crypto.js"], "azioni":["pannelli/comune.js", "pannelli/azioni.js"], "versione-c":["pannello/app.js"], "chiavi":["pannelli/chiavi-regola.js", "pannelli/chiavi.js"]};
+const CASA = "FrontN/frontn-investment", DI_CASA = ["patrimonio", "crypto", "azioni", "chiavi"];
+const PANNELLI = {"patrimonio":["pannelli/comune.js", "pannelli/patrimonio.js"], "crypto":["pannelli/comune.js", "pannelli/crypto.js"], "azioni":["pannelli/comune.js", "pannelli/azioni.js"], "versione-c":["pannello/app.js"], "chiavi":["pannelli/chiavi-regola.js", "pannelli/chiavi.js"]};
 /* il numero accanto a «Chiavi»: quante sono da aggiornare. Se non si riesce a leggerlo, il sito funziona lo stesso */
 function segnaChiavi(n){ const b = $("n-chiavi"); b.textContent = n || ""; b.classList.toggle("nascosto", !n); b.setAttribute("aria-label", n ? `${n} da aggiornare` : ""); }
 async function contaChiavi(){
@@ -258,9 +258,9 @@ async function contaChiavi(){
     segnaChiavi(new Function("d", "scadenza", regola.testo + "\nreturn quanteChiavi(d, scadenza);")(JSON.parse(dati.testo), scadenzaToken));
   } catch(e){}
 }
-let quale = "crypto";
+let quale = "patrimonio";
 async function avvia(nome){
-  if (!nome) { const m = leggiMem() || {}; nome = PANNELLI[m.pannello] ? m.pannello : "crypto"; }
+  if (!nome) { const m = leggiMem() || {}; nome = PANNELLI[m.pannello] ? m.pannello : "patrimonio"; }
   const dove = DI_CASA.includes(nome) ? CASA : repo;
   const testo = (await Promise.all(PANNELLI[nome].map(p => leggiFile(p, dove)))).map(f => f.testo).join("\n");
   if (app) { app.chiudi(); app = null; }
