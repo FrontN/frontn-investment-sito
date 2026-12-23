@@ -27,7 +27,11 @@ strong,b,h1,h2,h3,label,button{font-weight:500}
 .logo small{display:block;font-size:.72rem;color:var(--latoink);font-weight:300;margin-top:-.15rem}
 .testata .spazio{flex:1}
 .testata button{background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;min-height:36px;padding:.3rem .8rem;font-size:.85rem}
-main{max-width:1180px;margin:0 auto;padding:1.2rem 1rem 6rem}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:1.2rem 1rem 2rem}
+.diritti{padding:.9rem 1rem 1.1rem;text-align:center;font-size:.78rem;color:var(--ink2)}
+/* con modifiche da salvare la barra in basso non deve coprirlo */
+body:has(.barra.su) .diritti{padding-bottom:6rem}
 .intro{max-width:620px;margin:1.5rem auto .5rem;text-align:center}
 @media(max-width:480px){.logo span{padding-left:.6rem;margin-left:0}.logo img{height:36px}.logo small{display:none}}
 .intro h1{font-size:1.7rem;line-height:1.2;margin:.2rem 0 .3rem;font-weight:500}
@@ -163,6 +167,7 @@ input.attesa,select.attesa,textarea.attesa{border-color:var(--att);box-shadow:0 
 <section id="v-pannello" class="nascosto">
 </section>
 </main>
+<footer class="diritti">© 2026 Front’N. Tutti i diritti riservati.</footer>
 
 <div id="barra-app"></div>
 <div class="modale" id="modale"><div class="carta" id="modale-dentro"></div></div>
