@@ -32,7 +32,8 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .testata .scegli button{border-color:transparent;color:var(--latoink);white-space:nowrap}
 .testata .scegli button:hover{background:rgba(255,255,255,.07);color:#fff}
 .testata .scegli button.su{background:rgba(255,255,255,.14);color:#fff}
-@media(max-width:480px){.testata{gap:.4rem;padding:.6rem .7rem}.testata .scegli{padding-left:.4rem;gap:0}.testata .scegli button,.testata #b-esci-top{padding:.3rem .55rem;font-size:.8rem}.logo img{height:30px}}
+/* su telefono i pannelli vanno su una riga loro */
+@media(max-width:700px){.testata:has(.scegli:not(.nascosto)){flex-wrap:wrap;padding-bottom:.35rem}.testata .scegli{order:9;flex:1 0 100%;border-left:0;padding-left:0;overflow-x:auto;scrollbar-width:none}.testata .scegli::-webkit-scrollbar{display:none}.testata .scegli button{flex:1 0 auto;padding:.3rem .6rem;min-height:40px}.logo img{height:34px}.schede{top:102px!important}}
 main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:1.2rem 1rem 2rem}
 .diritti{padding:.9rem 1rem 1.1rem;text-align:center;font-size:.78rem;color:var(--ink2)}
 /* con modifiche da salvare la barra in basso non deve coprirlo */
@@ -121,7 +122,7 @@ input.attesa,select.attesa,textarea.attesa{border-color:var(--att);box-shadow:0 
 <a class="logo" href="#" aria-label="Front’N Investment, pannello di controllo">
 <img src="img/logo.svg" alt="Front’N Investment" height="44">
 </a>
-<nav class="scegli nascosto" id="scegli" aria-label="Pannelli"><button type="button" data-p="versione-c">Versione C</button><button type="button" data-p="azioni">Azioni</button></nav>
+<nav class="scegli nascosto" id="scegli" aria-label="Pannelli"><button type="button" data-p="crypto">Crypto</button><button type="button" data-p="azioni">Azioni</button><button type="button" data-p="versione-c">Controllo versione C</button></nav>
 <span class="spazio"></span>
 <button id="b-esci-top" class="nascosto" type="button">Esci</button>
 </header>
@@ -244,11 +245,11 @@ function chiudiModale(){ $("modale").classList.remove("su"); }
 function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); $("b-esci-top").classList.toggle("nascosto", v !== "v-pannello"); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); }
 /* il pannello vero sta nel repository privato: si carica solo con un token valido */
 const S = {$, esc, leggiMem, scriviMem, leggiFile, scriviFile, spiegaErrore, apriModale, chiudiModale, esci, get scadenzaToken(){ return scadenzaToken; }};
-const PANNELLI = {"versione-c":"pannello/app.js", "azioni":"azioni/pannello.js"};
-let quale = "versione-c";
+const PANNELLI = {"crypto":["pannelli/comune.js", "pannelli/crypto.js"], "azioni":["pannelli/comune.js", "pannelli/azioni.js"], "versione-c":["pannello/app.js"]};
+let quale = "crypto";
 async function avvia(nome){
-  if (!nome) { const m = leggiMem() || {}; nome = PANNELLI[m.pannello] ? m.pannello : "versione-c"; }
-  const {testo} = await leggiFile(PANNELLI[nome]);
+  if (!nome) { const m = leggiMem() || {}; nome = PANNELLI[m.pannello] ? m.pannello : "crypto"; }
+  const testo = (await Promise.all(PANNELLI[nome].map(leggiFile))).map(f => f.testo).join("\n");
   if (app) { app.chiudi(); app = null; }
   const nuova = new Function("S", testo + `\n//# sourceURL=${nome}.js`)(S);
   try { await nuova.carica(); } catch(e){ nuova.chiudi(); throw e; }
