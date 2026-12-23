@@ -31,7 +31,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .testata .scegli{display:flex;gap:.25rem;border-left:1px solid rgba(255,255,255,.22);padding-left:.8rem}
 .testata .scegli button{border-color:transparent;color:var(--latoink);white-space:nowrap}
 .testata .scegli button:hover{background:rgba(255,255,255,.07);color:#fff}
-.testata .scegli button.su{background:rgba(255,255,255,.14);color:#fff}
+.testata #b-guida.su,.testata .scegli button.su{background:rgba(255,255,255,.14);color:#fff}
 .quante{display:inline-block;min-width:1.35em;margin-left:.45rem;padding:0 .35em;border-radius:999px;background:var(--acc);color:#213343;font-size:.75rem;font-weight:600;line-height:1.35rem;text-align:center}
 /* su telefono i pannelli vanno su una riga loro */
 @media(max-width:700px){.testata:has(.scegli:not(.nascosto)){flex-wrap:wrap;padding-bottom:.35rem}.testata .scegli{order:9;flex:1 0 100%;border-left:0;padding-left:0;overflow-x:auto;scrollbar-width:none}.testata .scegli::-webkit-scrollbar{display:none}.testata .scegli button{flex:1 0 auto;padding:.3rem .6rem;min-height:40px}.logo img{height:34px}.schede{top:102px!important}}
@@ -126,6 +126,7 @@ input.attesa,select.attesa,textarea.attesa{border-color:var(--att);box-shadow:0 
 </a>
 <nav class="scegli nascosto" id="scegli" aria-label="Pannelli"><button type="button" data-p="patrimonio">Patrimonio</button><button type="button" data-p="crypto">Crypto</button><button type="button" data-p="azioni">Azioni</button><button type="button" data-p="versione-c" aria-label="Controllo versione C">Controllo<span class="lungo">&nbsp;versione C</span></button><button type="button" data-p="chiavi">Chiavi<b class="quante nascosto" id="n-chiavi"></b></button></nav>
 <span class="spazio"></span>
+<button type="button" id="b-guida" class="nascosto" data-p="guida">Guida</button>
 <button id="b-esci-top" class="nascosto" type="button">Esci</button>
 </header>
 <main>
@@ -244,12 +245,12 @@ function apriModale(h){ $("modale-dentro").innerHTML = h; $("modale").classList.
 function chiudiModale(){ $("modale").classList.remove("su"); }
 
 /* ---------------------------------------------------------- avvio */
-function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); $("b-esci-top").classList.toggle("nascosto", v !== "v-pannello"); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); window.scrollTo({top:0}); }
+function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); ["b-esci-top", "b-guida"].forEach(x => $(x).classList.toggle("nascosto", v !== "v-pannello")); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); window.scrollTo({top:0}); }
 /* il pannello vero sta nel repository privato: si carica solo con un token valido */
 const S = {$, esc, leggiMem, scriviMem, leggiFile, scriviFile, spiegaErrore, apriModale, chiudiModale, esci, segnaChiavi, get scadenzaToken(){ return scadenzaToken; }};
 /* «casa» = Front’N Investment (pannelli e numeri); l'altro repository è quello dello script, scelto alla prima configurazione */
-const CASA = "FrontN/frontn-investment", DI_CASA = ["patrimonio", "crypto", "azioni", "chiavi"];
-const PANNELLI = {"patrimonio":["pannelli/comune.js", "pannelli/patrimonio.js"], "crypto":["pannelli/comune.js", "pannelli/crypto.js"], "azioni":["pannelli/comune.js", "pannelli/azioni.js"], "versione-c":["pannello/app.js"], "chiavi":["pannelli/chiavi-regola.js", "pannelli/chiavi.js"]};
+const CASA = "FrontN/frontn-investment", DI_CASA = ["guida", "patrimonio", "crypto", "azioni", "chiavi"];
+const PANNELLI = {"patrimonio":["pannelli/comune.js", "pannelli/patrimonio.js"], "crypto":["pannelli/comune.js", "pannelli/crypto.js"], "azioni":["pannelli/comune.js", "pannelli/azioni.js"], "versione-c":["pannello/app.js"], "chiavi":["pannelli/chiavi-regola.js", "pannelli/chiavi.js"], "guida":["pannelli/guida.js"]};
 /* il numero accanto a «Chiavi»: quante sono da aggiornare. Se non si riesce a leggerlo, il sito funziona lo stesso */
 function segnaChiavi(n){ const b = $("n-chiavi"); b.textContent = n || ""; b.classList.toggle("nascosto", !n); b.setAttribute("aria-label", n ? `${n} da aggiornare` : ""); }
 async function contaChiavi(){
@@ -268,22 +269,22 @@ async function avvia(nome){
   const nuova = new Function("S", testo + `\n//# sourceURL=${nome}.js`)(strumenti);
   try { await nuova.carica(); } catch(e){ nuova.chiudi(); throw e; }
   app = nuova; quale = nome;
-  document.querySelectorAll("#scegli button").forEach(b => { const su = b.dataset.p === nome; b.classList.toggle("su", su); if (su) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  document.querySelectorAll(".testata [data-p]").forEach(b => { const su = b.dataset.p === nome; b.classList.toggle("su", su); if (su) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
 async function cambia(nome){
   if (nome === quale && app) return;
-  const prima = quale, bottoni = document.querySelectorAll("#scegli button");
+  const prima = quale, bottoni = document.querySelectorAll(".testata [data-p]");
   bottoni.forEach(b => b.disabled = true);
   try {
     await avvia(nome); app.disegna(); window.scrollTo({top:0});
-    const m = leggiMem(); if (m) { m.pannello = nome; scriviMem(m); }
+    const m = leggiMem(); if (m && nome !== "guida") { m.pannello = nome; scriviMem(m); }
   } catch(e){
     if (!app) { try { await avvia(prima); app.disegna(); } catch(x){ esci(); } }
     apriModale(`<h2>Non riesco ad aprire il pannello</h2><p>${esc(spiegaErrore(e))}</p><div class="bottoni"><button class="sec" id="m-no">Chiudi</button></div>`);
     $("m-no").onclick = chiudiModale;
   } finally { bottoni.forEach(b => b.disabled = false); }
 }
-document.querySelectorAll("#scegli button").forEach(b => b.addEventListener("click", () => {
+document.querySelectorAll(".testata [data-p]").forEach(b => b.addEventListener("click", () => {
   const nome = b.dataset.p, n = app && app.daSalvare ? app.daSalvare() : 0;
   if (nome === quale || !n) return cambia(nome);
   apriModale(`<h2>${n === 1 ? "C'è una modifica" : `Ci sono ${n} modifiche`} da convalidare</h2><p>Se cambi pannello adesso ${n === 1 ? "va persa" : "vanno perse"}.</p><div class="bottoni"><button class="ko" id="m-si">Cambia e scarta</button><button class="sec" id="m-no">Resta qui</button></div>`);
