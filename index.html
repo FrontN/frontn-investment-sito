@@ -32,8 +32,10 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .testata .scegli button{border-color:transparent;color:var(--latoink);white-space:nowrap}
 .testata .scegli button:hover{background:rgba(255,255,255,.07);color:#fff}
 .testata .scegli button.su{background:rgba(255,255,255,.14);color:#fff}
+.quante{display:inline-block;min-width:1.35em;margin-left:.45rem;padding:0 .35em;border-radius:999px;background:var(--acc);color:#213343;font-size:.75rem;font-weight:600;line-height:1.35rem;text-align:center}
 /* su telefono i pannelli vanno su una riga loro */
 @media(max-width:700px){.testata:has(.scegli:not(.nascosto)){flex-wrap:wrap;padding-bottom:.35rem}.testata .scegli{order:9;flex:1 0 100%;border-left:0;padding-left:0;overflow-x:auto;scrollbar-width:none}.testata .scegli::-webkit-scrollbar{display:none}.testata .scegli button{flex:1 0 auto;padding:.3rem .6rem;min-height:40px}.logo img{height:34px}.schede{top:102px!important}}
+@media(max-width:480px){.testata .scegli{gap:0;justify-content:space-between}.testata .scegli button{padding:.3rem .45rem;font-size:.79rem;min-height:40px}.quante{margin-left:.3rem;min-width:1.25em;font-size:.72rem}}
 main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:1.2rem 1rem 2rem}
 .diritti{padding:.9rem 1rem 1.1rem;text-align:center;font-size:.78rem;color:var(--ink2)}
 /* con modifiche da salvare la barra in basso non deve coprirlo */
@@ -122,7 +124,7 @@ input.attesa,select.attesa,textarea.attesa{border-color:var(--att);box-shadow:0 
 <a class="logo" href="#" aria-label="Front’N Investment, pannello di controllo">
 <img src="img/logo.svg" alt="Front’N Investment" height="44">
 </a>
-<nav class="scegli nascosto" id="scegli" aria-label="Pannelli"><button type="button" data-p="crypto">Crypto</button><button type="button" data-p="azioni">Azioni</button><button type="button" data-p="versione-c">Controllo versione C</button></nav>
+<nav class="scegli nascosto" id="scegli" aria-label="Pannelli"><button type="button" data-p="crypto">Crypto</button><button type="button" data-p="azioni">Azioni</button><button type="button" data-p="versione-c">Controllo versione C</button><button type="button" data-p="chiavi">Chiavi<b class="quante nascosto" id="n-chiavi"></b></button></nav>
 <span class="spazio"></span>
 <button id="b-esci-top" class="nascosto" type="button">Esci</button>
 </header>
@@ -244,10 +246,18 @@ function chiudiModale(){ $("modale").classList.remove("su"); }
 /* ---------------------------------------------------------- avvio */
 function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); $("b-esci-top").classList.toggle("nascosto", v !== "v-pannello"); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); }
 /* il pannello vero sta nel repository privato: si carica solo con un token valido */
-const S = {$, esc, leggiMem, scriviMem, leggiFile, scriviFile, spiegaErrore, apriModale, chiudiModale, esci, get scadenzaToken(){ return scadenzaToken; }};
+const S = {$, esc, leggiMem, scriviMem, leggiFile, scriviFile, spiegaErrore, apriModale, chiudiModale, esci, segnaChiavi, get scadenzaToken(){ return scadenzaToken; }};
 /* «casa» = Front’N Investment (pannelli e numeri); l'altro repository è quello dello script, scelto alla prima configurazione */
-const CASA = "FrontN/frontn-investment", DI_CASA = ["crypto", "azioni"];
-const PANNELLI = {"crypto":["pannelli/comune.js", "pannelli/crypto.js"], "azioni":["pannelli/comune.js", "pannelli/azioni.js"], "versione-c":["pannello/app.js"]};
+const CASA = "FrontN/frontn-investment", DI_CASA = ["crypto", "azioni", "chiavi"];
+const PANNELLI = {"crypto":["pannelli/comune.js", "pannelli/crypto.js"], "azioni":["pannelli/comune.js", "pannelli/azioni.js"], "versione-c":["pannello/app.js"], "chiavi":["pannelli/chiavi-regola.js", "pannelli/chiavi.js"]};
+/* il numero accanto a «Chiavi»: quante sono da aggiornare. Se non si riesce a leggerlo, il sito funziona lo stesso */
+function segnaChiavi(n){ const b = $("n-chiavi"); b.textContent = n || ""; b.classList.toggle("nascosto", !n); b.setAttribute("aria-label", n ? `${n} da aggiornare` : ""); }
+async function contaChiavi(){
+  try {
+    const [regola, dati] = await Promise.all(["pannelli/chiavi-regola.js", "chiavi/chiavi.json"].map(p => leggiFile(p, CASA)));
+    segnaChiavi(new Function("d", "scadenza", regola.testo + "\nreturn quanteChiavi(d, scadenza);")(JSON.parse(dati.testo), scadenzaToken));
+  } catch(e){}
+}
 let quale = "crypto";
 async function avvia(nome){
   if (!nome) { const m = leggiMem() || {}; nome = PANNELLI[m.pannello] ? m.pannello : "crypto"; }
@@ -293,7 +303,7 @@ $("b-imposta").addEventListener("click", async () => {
     const ok = scriviMem({repo, scatola: await chiudi(t, p)});
     $("i-token").value = $("i-pass").value = $("i-pass2").value = "";
     if (!ok) m.innerHTML = `<div class="nota att">Funziona, ma questo browser non permette di salvare: dovrai reinserire il token la prossima volta.</div>`;
-    vista("v-pannello"); app.disegna();
+    vista("v-pannello"); app.disegna(); contaChiavi();
   } catch(e){ token = null; m.innerHTML = `<div class="nota ko">${esc(spiegaErrore(e))}</div>`; }
 });
 $("b-entra").addEventListener("click", entra);
@@ -303,7 +313,7 @@ async function entra(){
   try { token = await apri(mem.scatola, $("e-pass").value); repo = mem.repo; }
   catch(e){ m.innerHTML = `<div class="nota ko">Password sbagliata.</div>`; return; }
   $("e-pass").value = "";
-  try { await avvia(); m.innerHTML = ""; vista("v-pannello"); app.disegna(); }
+  try { await avvia(); m.innerHTML = ""; vista("v-pannello"); app.disegna(); contaChiavi(); }
   catch(e){ m.innerHTML = `<div class="nota ko">${esc(spiegaErrore(e))}</div>`; }
 }
 $("b-dimentica").addEventListener("click", () => {

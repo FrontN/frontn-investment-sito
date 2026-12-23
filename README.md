@@ -1,6 +1,6 @@
 # Front’N Investment — pannello di controllo
 
-Schermata di accesso ai pannelli (Crypto, Azioni e Controllo versione C). I pannelli veri e i dati stanno in due repository privati.
+Schermata di accesso ai pannelli (Crypto, Azioni, Controllo versione C e Chiavi). I pannelli veri e i dati stanno in due repository privati.
 
 - La pagina è pubblica ma vuota: si riempie solo dopo aver inserito un token di GitHub con accesso ai due repository privati.
 - Il token resta nel browser, cifrato con una password (PBKDF2 + AES-GCM), e va solo a `api.github.com`.
