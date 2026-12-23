@@ -31,7 +31,10 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .testata .scegli{display:flex;gap:.25rem;border-left:1px solid rgba(255,255,255,.22);padding-left:.8rem}
 .testata .scegli button{border-color:transparent;color:var(--latoink);white-space:nowrap}
 .testata .scegli button:hover{background:rgba(255,255,255,.07);color:#fff}
-.testata #b-guida.su,.testata .scegli button.su{background:rgba(255,255,255,.14);color:#fff}
+#b-occhio{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;padding:0}#b-occhio .taglio{display:none}#b-occhio[aria-pressed=true] .taglio{display:inline}
+/* soldi nascosti: gli importi scritti nelle caselle di «Patrimonio» diventano pallini */
+.senza-soldi #az input{-webkit-text-security:disc}
+.testata #b-occhio[aria-pressed=true],.testata #b-guida.su,.testata .scegli button.su{background:rgba(255,255,255,.14);color:#fff}
 .quante{display:inline-block;min-width:1.35em;margin-left:.45rem;padding:0 .35em;border-radius:999px;background:var(--acc);color:#213343;font-size:.75rem;font-weight:600;line-height:1.35rem;text-align:center}
 /* su telefono i pannelli vanno su una riga loro */
 @media(max-width:700px){.testata:has(.scegli:not(.nascosto)){flex-wrap:wrap;padding-bottom:.35rem}.testata .scegli{order:9;flex:1 0 100%;border-left:0;padding-left:0;overflow-x:auto;scrollbar-width:none}.testata .scegli::-webkit-scrollbar{display:none}.testata .scegli button{flex:1 0 auto;padding:.3rem .6rem;min-height:40px}.logo img{height:34px}.schede{top:102px!important}}
@@ -126,6 +129,7 @@ input.attesa,select.attesa,textarea.attesa{border-color:var(--att);box-shadow:0 
 </a>
 <nav class="scegli nascosto" id="scegli" aria-label="Pannelli"><button type="button" data-p="patrimonio">Patrimonio</button><button type="button" data-p="crypto">Crypto</button><button type="button" data-p="azioni">Azioni</button><button type="button" data-p="versione-c" aria-label="Controllo versione C">Controllo<span class="lungo">&nbsp;versione C</span></button><button type="button" data-p="chiavi">Chiavi<b class="quante nascosto" id="n-chiavi"></b></button></nav>
 <span class="spazio"></span>
+<button type="button" id="b-occhio" class="nascosto" aria-pressed="false" aria-label="Nascondi i soldi" title="Nascondi i soldi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="taglio" d="M4 4l16 16"/></svg></button>
 <button type="button" id="b-guida" class="nascosto" data-p="guida">Guida</button>
 <button id="b-esci-top" class="nascosto" type="button">Esci</button>
 </header>
@@ -245,7 +249,35 @@ function apriModale(h){ $("modale-dentro").innerHTML = h; $("modale").classList.
 function chiudiModale(){ $("modale").classList.remove("su"); }
 
 /* ---------------------------------------------------------- avvio */
-function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); ["b-esci-top", "b-guida"].forEach(x => $(x).classList.toggle("nascosto", v !== "v-pannello")); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); window.scrollTo({top:0}); }
+function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); ["b-esci-top", "b-guida", "b-occhio"].forEach(x => $(x).classList.toggle("nascosto", v !== "v-pannello")); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); window.scrollTo({top:0}); }
+/* «Nascondi i soldi»: copre con dei puntini importi e quantità scritti nei pannelli; percentuali e prezzi di mercato senza valuta
+   restano. Un osservatore copre anche quello che i pannelli scrivono dopo (grafico, «Aggiorna»), prima che si veda. */
+const IMPORTO = /(?:[+−-]\s?)?\d[\d.]*(?:,\d+)?(\s?)(€|\$|£|p(?![\wÀ-ú])|quote|(?!UTC)[A-Z]{2,6}(?![\w-]))/g;
+const veri = new WeakMap();
+let nascosti = false;
+const daCoprire = n => { const e = n.parentElement; return e && (e.closest("#az, #az-msg") || e.closest("#giro-testo")); };
+function passa(radice, fai){
+  if (radice.nodeType === 3) return fai(radice);
+  const w = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) fai(w.currentNode);
+}
+function copri(n){
+  if (!daCoprire(n) || (veri.has(n) && veri.get(n).coperto === n.data)) return;
+  const vero = n.data, coperto = vero.replace(IMPORTO, "••••$1$2");
+  if (coperto !== vero){ veri.set(n, {vero, coperto}); n.data = coperto; }
+}
+function scopri(n){ const x = veri.get(n); if (x && x.coperto === n.data) n.data = x.vero; veri.delete(n); }
+const guardia = new MutationObserver(m => m.forEach(x => x.type === "characterData" ? copri(x.target) : x.addedNodes.forEach(n => passa(n, copri))));
+function mostraSoldi(nascondi){
+  nascosti = nascondi;
+  guardia.disconnect();
+  document.documentElement.classList.toggle("senza-soldi", nascosti);
+  passa($("v-pannello"), nascosti ? copri : scopri);
+  if (nascosti) guardia.observe($("v-pannello"), {subtree: true, childList: true, characterData: true});
+  const b = $("b-occhio"), t = nascosti ? "Mostra i soldi" : "Nascondi i soldi";
+  b.setAttribute("aria-pressed", nascosti); b.setAttribute("aria-label", t); b.title = t;
+}
+$("b-occhio").addEventListener("click", () => { mostraSoldi(!nascosti); const m = leggiMem(); if (m) { m.nascosti = nascosti; scriviMem(m); } });
 /* il pannello vero sta nel repository privato: si carica solo con un token valido */
 const S = {$, esc, leggiMem, scriviMem, leggiFile, scriviFile, spiegaErrore, apriModale, chiudiModale, esci, segnaChiavi, get scadenzaToken(){ return scadenzaToken; }};
 /* «casa» = Front’N Investment (pannelli e numeri); l'altro repository è quello dello script, scelto alla prima configurazione */
@@ -324,6 +356,7 @@ $("b-dimentica").addEventListener("click", () => {
   $("m-si").onclick = () => { scriviMem(null); token = null; chiudiModale(); vista("v-imposta"); };
 });
 $("b-esci-top").addEventListener("click", esci);
+mostraSoldi(!!(leggiMem() || {}).nascosti);
 vista(leggiMem() ? "v-entra" : "v-imposta");
 }
 </script>
