@@ -330,7 +330,7 @@ async function avvia(nome){
   const dove = DI_CASA.includes(nome) ? CASA : repo;
   const testo = (await Promise.all(PANNELLI[nome].map(p => leggiFile(p, dove)))).map(f => f.testo).join("\n");
   if (app) { app.chiudi(); app = null; }
-  const strumenti = Object.create(S, {leggiFile:{value: p => leggiFile(p, dove)}, scriviFile:{value: (p, t, sha, m) => scriviFile(p, t, sha, m, dove)}, leggiVersioneC:{value: p => leggiFile(p)}});
+  const strumenti = Object.create(S, {leggiFile:{value: p => leggiFile(p, dove)}, scriviFile:{value: (p, t, sha, m) => scriviFile(p, t, sha, m, dove)}, leggiVersioneC:{value: p => leggiFile(p)}, scriviVersioneC:{value: (p, t, sha, m) => scriviFile(p, t, sha, m)}});
   const nuova = new Function("S", testo + `\n//# sourceURL=${nome}.js`)(strumenti);
   try { await nuova.carica(); } catch(e){ nuova.chiudi(); throw e; }
   app = nuova; quale = nome;
