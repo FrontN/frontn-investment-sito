@@ -9,12 +9,19 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* tema: quello scelto col pulsante, se no quello del dispositivo. Sta prima dello stile, così la pagina non lampeggia */
+const sistemaScuro = matchMedia("(prefers-color-scheme:dark)");
+function temaScelto(){ try { const t = localStorage.getItem("fn-tema"); return t === "chiaro" || t === "scuro" ? t : null; } catch(e){ return null; } }
+function mettiTema(t){ document.documentElement.dataset.tema = t || temaScelto() || (sistemaScuro.matches ? "scuro" : "chiaro"); }
+mettiTema();
+</script>
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --sf:#f5f8fa;--carta:#fff;--ink:#213343;--ink2:#516f90;--linea:#dfe3eb;--lato:#213343;--lato2:#2d3e50;--latoink:#cbd6e2;
 --acc:#ff5c35;--acc-scuro:#e8461e;--acc2:#fff1ee;--blu:#0091ae;--blu2:#e5f5f8;
 --ok:#00a4bd;--okb:#e5f8f6;--okt:#00866f;--att:#b36b00;--attb:#fef8f0;--ko:#d9394e;--kob:#fde8ea;--cod:#f5f8fa;--ombra:0 1px 2px rgba(33,51,67,.06),0 2px 8px rgba(33,51,67,.05)}
-@media (prefers-color-scheme:dark){:root{--sf:#151b23;--carta:#1d2632;--ink:#e6edf3;--ink2:#9fb3c8;--linea:#2e3a48;--lato:#0f141a;--lato2:#1a222c;--latoink:#9fb3c8;--acc:#ff7a59;--acc-scuro:#ff5c35;--acc2:#3a231d;--blu:#3bc0d8;--blu2:#15303a;--ok:#3bc9b5;--okb:#15302c;--okt:#5fd6c3;--att:#f2b25c;--attb:#33281a;--ko:#f17383;--kob:#3a1f24;--cod:#16202a;--ombra:none}}
+:root[data-tema=scuro]{color-scheme:dark;--sf:#151b23;--carta:#1d2632;--ink:#e6edf3;--ink2:#9fb3c8;--linea:#2e3a48;--lato:#0f141a;--lato2:#1a222c;--latoink:#9fb3c8;--acc:#ff7a59;--acc-scuro:#ff5c35;--acc2:#3a231d;--blu:#3bc0d8;--blu2:#15303a;--ok:#3bc9b5;--okb:#15302c;--okt:#5fd6c3;--att:#f2b25c;--attb:#33281a;--ko:#f17383;--kob:#3a1f24;--cod:#16202a;--ombra:none}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--sf);color:var(--ink);font:15px/1.6 "Lexend Deca",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:300}
 strong,b,h1,h2,h3,label,button{font-weight:500}
@@ -31,10 +38,10 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .testata .scegli{display:flex;gap:.25rem;border-left:1px solid rgba(255,255,255,.22);padding-left:.8rem}
 .testata .scegli button{border-color:transparent;color:var(--latoink);white-space:nowrap}
 .testata .scegli button:hover{background:rgba(255,255,255,.07);color:#fff}
-#b-occhio{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;padding:0}#b-occhio .taglio{display:none}#b-occhio[aria-pressed=true] .taglio{display:inline}
+#b-occhio,#b-tema{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;padding:0}#b-tema .sole,:root[data-tema=scuro] #b-tema .luna{display:none}:root[data-tema=scuro] #b-tema .sole{display:inline}#b-occhio .taglio{display:none}#b-occhio[aria-pressed=true] .taglio{display:inline}
 /* soldi nascosti: gli importi scritti nelle caselle di «Patrimonio» diventano pallini */
 .senza-soldi #az input{-webkit-text-security:disc}
-.testata #b-occhio[aria-pressed=true],.testata #b-guida.su,.testata .scegli button.su{background:rgba(255,255,255,.14);color:#fff}
+.testata #b-tema:hover,.testata #b-occhio[aria-pressed=true],.testata #b-guida.su,.testata .scegli button.su{background:rgba(255,255,255,.14);color:#fff}
 .quante{display:inline-block;min-width:1.35em;margin-left:.45rem;padding:0 .35em;border-radius:999px;background:var(--acc);color:#213343;font-size:.75rem;font-weight:600;line-height:1.35rem;text-align:center}
 /* su telefono i pannelli vanno su una riga loro */
 @media(max-width:700px){.testata:has(.scegli:not(.nascosto)){flex-wrap:wrap;padding-bottom:.35rem}.testata .scegli{order:9;flex:1 0 100%;border-left:0;padding-left:0;overflow-x:auto;scrollbar-width:none}.testata .scegli::-webkit-scrollbar{display:none}.testata .scegli button{flex:1 0 auto;padding:.3rem .6rem;min-height:40px}.logo img{height:34px}.schede{top:102px!important}}
@@ -44,7 +51,7 @@ main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:1.2rem 1rem
 /* con modifiche da salvare la barra in basso non deve coprirlo */
 body:has(.barra.su) .diritti{padding-bottom:6rem}
 .intro{max-width:620px;margin:1.5rem auto .5rem;text-align:center}
-@media(max-width:480px){.logo span{padding-left:.6rem;margin-left:0}.logo img{height:36px}.logo small{display:none}}
+@media(max-width:480px){.testata{gap:.4rem;padding-left:.8rem;padding-right:.8rem}.testata>button{padding:.3rem .55rem;font-size:.8rem}.testata>#b-tema,.testata>#b-occhio{width:36px;padding:0}.logo span{padding-left:.6rem;margin-left:0}.logo img{height:36px}.logo small{display:none}}
 .intro h1{font-size:1.7rem;line-height:1.2;margin:.2rem 0 .3rem;font-weight:500}
 section#v-imposta,section#v-entra{max-width:560px;margin:0 auto}
 h1{font-weight:500}
@@ -56,7 +63,7 @@ code{font:.85em ui-monospace,Menlo,Consolas,monospace;background:var(--cod);bord
 label{display:block;font-size:.88rem;margin:.9rem 0 .3rem;color:var(--ink)}
 .aiuto{display:block;font-weight:300;color:var(--ink2);font-size:.8rem;margin-top:.1rem}
 input,select,textarea{font:inherit;font-size:16px;width:100%;padding:.55rem .75rem;border:1px solid #cbd6e2;border-radius:4px;background:var(--carta);color:var(--ink);min-height:44px;transition:border-color .15s,box-shadow .15s}
-@media (prefers-color-scheme:dark){input,select,textarea{border-color:var(--linea)}}
+:root[data-tema=scuro] :is(input,select,textarea){border-color:var(--linea)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blu);box-shadow:0 0 0 3px var(--blu2)}
 button:focus-visible{outline:3px solid var(--blu2);outline-offset:1px}
 .riga{display:flex;gap:.6rem;align-items:center}
@@ -129,6 +136,7 @@ input.attesa,select.attesa,textarea.attesa{border-color:var(--att);box-shadow:0 
 </a>
 <nav class="scegli nascosto" id="scegli" aria-label="Pannelli"><button type="button" data-p="patrimonio">Patrimonio</button><button type="button" data-p="crypto">Crypto</button><button type="button" data-p="azioni">Azioni</button><button type="button" data-p="versione-c">Controllo&nbsp;C</button><button type="button" data-p="controllo-a">Controllo&nbsp;A</button><button type="button" data-p="chiavi">Chiavi<b class="quante nascosto" id="n-chiavi"></b></button></nav>
 <span class="spazio"></span>
+<button type="button" id="b-tema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="luna" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><g class="sole"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>
 <button type="button" id="b-occhio" class="nascosto" aria-pressed="false" aria-label="Nascondi i soldi" title="Nascondi i soldi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="taglio" d="M4 4l16 16"/></svg></button>
 <button type="button" id="b-guida" class="nascosto" data-p="guida">Guida</button>
 <button id="b-esci-top" class="nascosto" type="button">Esci</button>
@@ -277,6 +285,10 @@ function mostraSoldi(nascondi){
   const b = $("b-occhio"), t = nascosti ? "Mostra i soldi" : "Nascondi i soldi";
   b.setAttribute("aria-pressed", nascosti); b.setAttribute("aria-label", t); b.title = t;
 }
+function dicituraTema(){ const b = $("b-tema"), t = document.documentElement.dataset.tema === "scuro" ? "Passa alla versione chiara" : "Passa alla versione scura"; b.setAttribute("aria-label", t); b.title = t; }
+$("b-tema").addEventListener("click", () => { const t = document.documentElement.dataset.tema === "scuro" ? "chiaro" : "scuro"; try { localStorage.setItem("fn-tema", t); } catch(e){} mettiTema(t); dicituraTema(); });
+sistemaScuro.addEventListener("change", () => { if (!temaScelto()) { mettiTema(); dicituraTema(); } });
+dicituraTema();
 $("b-occhio").addEventListener("click", () => { mostraSoldi(!nascosti); const m = leggiMem(); if (m) { m.nascosti = nascosti; scriviMem(m); } });
 /* il pannello vero sta nel repository privato: si carica solo con un token valido */
 const S = {$, esc, leggiMem, scriviMem, leggiFile, scriviFile, spiegaErrore, apriModale, chiudiModale, esci, segnaChiavi, get scadenzaToken(){ return scadenzaToken; }};
