@@ -38,10 +38,11 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .testata .scegli{display:flex;gap:.25rem;border-left:1px solid rgba(255,255,255,.22);padding-left:.8rem}
 .testata .scegli button{border-color:transparent;color:var(--latoink);white-space:nowrap}
 .testata .scegli button:hover{background:rgba(255,255,255,.07);color:#fff}
-#b-occhio,#b-tema{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;padding:0}#b-tema .sole,:root[data-tema=scuro] #b-tema .luna{display:none}:root[data-tema=scuro] #b-tema .sole{display:inline}#b-occhio .taglio{display:none}#b-occhio[aria-pressed=true] .taglio{display:inline}
+#b-notifiche{position:relative}#b-notifiche .quante{position:absolute;top:-7px;right:-7px;margin:0}
+#b-occhio,#b-tema,#b-notifiche{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;padding:0}#b-tema .sole,:root[data-tema=scuro] #b-tema .luna{display:none}:root[data-tema=scuro] #b-tema .sole{display:inline}#b-occhio .taglio{display:none}#b-occhio[aria-pressed=true] .taglio{display:inline}
 /* soldi nascosti: gli importi scritti nelle caselle di «Patrimonio» diventano pallini */
 .senza-soldi #az input{-webkit-text-security:disc}
-.testata #b-tema:hover,.testata #b-occhio[aria-pressed=true],.testata #b-guida.su,.testata .scegli button.su{background:rgba(255,255,255,.14);color:#fff}
+.testata #b-tema:hover,.testata #b-occhio[aria-pressed=true],.testata #b-guida.su,.testata #b-notifiche.su,.testata .scegli button.su{background:rgba(255,255,255,.14);color:#fff}
 .quante{display:inline-block;min-width:1.35em;margin-left:.45rem;padding:0 .35em;border-radius:999px;background:var(--acc);color:#213343;font-size:.75rem;font-weight:600;line-height:1.35rem;text-align:center}
 /* su telefono i pannelli vanno su una riga loro */
 @media(max-width:700px){.testata:has(.scegli:not(.nascosto)){flex-wrap:wrap;padding-bottom:.35rem}.testata .scegli{order:9;flex:1 0 100%;border-left:0;padding-left:0;overflow-x:auto;scrollbar-width:none}.testata .scegli::-webkit-scrollbar{display:none}.testata .scegli button{flex:1 0 auto;padding:.3rem .6rem;min-height:40px}.logo img{height:34px}.schede{top:102px!important}}
@@ -51,7 +52,10 @@ main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:1.2rem 1rem
 /* con modifiche da salvare la barra in basso non deve coprirlo */
 body:has(.barra.su) .diritti{padding-bottom:6rem}
 .intro{max-width:620px;margin:1.5rem auto .5rem;text-align:center}
-@media(max-width:480px){.testata{gap:.4rem;padding-left:.8rem;padding-right:.8rem}.testata>button{padding:.3rem .55rem;font-size:.8rem}.testata>#b-tema,.testata>#b-occhio{width:36px;padding:0}.logo span{padding-left:.6rem;margin-left:0}.logo img{height:36px}.logo small{display:none}}
+@media(max-width:480px){.testata{gap:.4rem;padding-left:.8rem;padding-right:.8rem}.testata>button{padding:.3rem .55rem;font-size:.8rem}.testata>#b-tema,.testata>#b-occhio,.testata>#b-notifiche{width:36px;padding:0}.logo span{padding-left:.6rem;margin-left:0}.logo img{height:36px}.logo small{display:none}}
+/* telefoni stretti: «Guida» ed «Esci» diventano simboli, così la barra resta su una riga */
+.segno{display:none}
+@media(max-width:385px){.testata{gap:.25rem;padding-left:.6rem;padding-right:.6rem}.testata .parola{display:none}.testata .segno{display:inline}.testata>#b-guida,.testata>#b-esci-top{display:inline-flex;align-items:center;justify-content:center;width:36px;padding:0;font-size:1rem}.testata .logo img{height:31px}}
 .intro h1{font-size:1.7rem;line-height:1.2;margin:.2rem 0 .3rem;font-weight:500}
 section#v-imposta,section#v-entra{max-width:560px;margin:0 auto}
 h1{font-weight:500}
@@ -138,8 +142,9 @@ input.attesa,select.attesa,textarea.attesa{border-color:var(--att);box-shadow:0 
 <span class="spazio"></span>
 <button type="button" id="b-tema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="luna" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><g class="sole"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>
 <button type="button" id="b-occhio" class="nascosto" aria-pressed="false" aria-label="Nascondi i soldi" title="Nascondi i soldi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="taglio" d="M4 4l16 16"/></svg></button>
-<button type="button" id="b-guida" class="nascosto" data-p="guida">Guida</button>
-<button id="b-esci-top" class="nascosto" type="button">Esci</button>
+<button type="button" id="b-notifiche" class="nascosto" data-p="notifiche" aria-label="Notifiche" title="Notifiche"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><b class="quante nascosto" id="n-notifiche"></b></button>
+<button type="button" id="b-guida" class="nascosto" data-p="guida" aria-label="Guida"><span class="parola">Guida</span><span class="segno" aria-hidden="true">?</span></button>
+<button id="b-esci-top" class="nascosto" type="button" aria-label="Esci"><span class="parola">Esci</span><svg class="segno" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button>
 </header>
 <main>
 <div class="intro" id="intro">
@@ -257,7 +262,7 @@ function apriModale(h){ $("modale-dentro").innerHTML = h; $("modale").classList.
 function chiudiModale(){ $("modale").classList.remove("su"); }
 
 /* ---------------------------------------------------------- avvio */
-function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); ["b-esci-top", "b-guida", "b-occhio"].forEach(x => $(x).classList.toggle("nascosto", v !== "v-pannello")); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); window.scrollTo({top:0}); }
+function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); ["b-esci-top", "b-guida", "b-occhio", "b-notifiche"].forEach(x => $(x).classList.toggle("nascosto", v !== "v-pannello")); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); window.scrollTo({top:0}); }
 /* «Nascondi i soldi»: copre con dei puntini importi e quantità scritti nei pannelli; percentuali e prezzi di mercato senza valuta
    restano. Un osservatore copre anche quello che i pannelli scrivono dopo (grafico, «Aggiorna»), prima che si veda. */
 const IMPORTO = /(?:[+−-]\s?)?\d[\d.]*(?:,\d+)?(\s?)(€|\$|£|p(?![\wÀ-ú])|quote|(?!UTC)[A-Z]{2,6}(?![\w-]))/g;
@@ -291,10 +296,10 @@ sistemaScuro.addEventListener("change", () => { if (!temaScelto()) { mettiTema()
 dicituraTema();
 $("b-occhio").addEventListener("click", () => { mostraSoldi(!nascosti); const m = leggiMem(); if (m) { m.nascosti = nascosti; scriviMem(m); } });
 /* il pannello vero sta nel repository privato: si carica solo con un token valido */
-const S = {$, esc, leggiMem, scriviMem, leggiFile, scriviFile, spiegaErrore, apriModale, chiudiModale, esci, segnaChiavi, get scadenzaToken(){ return scadenzaToken; }};
+const S = {$, esc, leggiMem, scriviMem, leggiFile, scriviFile, spiegaErrore, apriModale, chiudiModale, esci, segnaChiavi, leggiMessaggi, segnaLette, notificheLette, get scadenzaToken(){ return scadenzaToken; }};
 /* «casa» = Front’N Investment (pannelli e numeri); l'altro repository è quello dello script, scelto alla prima configurazione */
-const CASA = "FrontN/frontn-investment", DI_CASA = ["guida", "patrimonio", "crypto", "azioni", "controllo-a", "chiavi"];
-const PANNELLI = {"patrimonio":["pannelli/comune.js", "pannelli/patrimonio.js"], "crypto":["pannelli/comune.js", "pannelli/crypto.js"], "azioni":["pannelli/comune.js", "pannelli/azioni.js"], "versione-c":["pannello/app.js"], "controllo-a":["pannelli/comune.js", "pannelli/controllo-a.js"], "chiavi":["pannelli/chiavi-regola.js", "pannelli/chiavi.js"], "guida":["pannelli/guida.js"]};
+const CASA = "FrontN/frontn-investment", DI_CASA = ["guida", "notifiche", "patrimonio", "crypto", "azioni", "controllo-a", "chiavi"];
+const PANNELLI = {"patrimonio":["pannelli/comune.js", "pannelli/patrimonio.js"], "crypto":["pannelli/comune.js", "pannelli/crypto.js"], "azioni":["pannelli/comune.js", "pannelli/azioni.js"], "versione-c":["pannello/app.js"], "controllo-a":["pannelli/comune.js", "pannelli/controllo-a.js"], "chiavi":["pannelli/chiavi-regola.js", "pannelli/chiavi.js"], "guida":["pannelli/guida.js"], "notifiche":["pannelli/notifiche.js"]};
 /* il numero accanto a «Chiavi»: quante sono da aggiornare. Se non si riesce a leggerlo, il sito funziona lo stesso */
 function segnaChiavi(n){ const b = $("n-chiavi"); b.textContent = n || ""; b.classList.toggle("nascosto", !n); b.setAttribute("aria-label", n ? `${n} da aggiornare` : ""); }
 async function contaChiavi(){
@@ -303,6 +308,22 @@ async function contaChiavi(){
     segnaChiavi(new Function("d", "scadenza", regola.testo + "\nreturn quanteChiavi(d, scadenza);")(JSON.parse(dati.testo), scadenzaToken));
   } catch(e){}
 }
+/* notifiche: gli ultimi messaggi mandati su Telegram, presi dai due repository. Quali sono già lette lo ricorda questo dispositivo */
+let ultimaLetta = "";
+function notificheLette(){ return (leggiMem() || {}).notifiche_lette || ultimaLetta; }
+async function leggiMessaggi(){
+  const dove = [["investimenti", "avvisi/messaggi.json", CASA], ["crypto", "messaggi.json", repo]];
+  const letti = await Promise.all(dove.map(([da, p, r]) => leggiFile(p, r).then(f => JSON.parse(f.testo).messaggi.map(m => ({...m, da})), e => e.status === 404 ? [] : null)));
+  return letti.every(x => x === null) ? null : letti.flatMap(x => x || []).sort((a, b) => a.quando < b.quando ? 1 : -1);
+}
+function segnaNotifiche(n){ const b = $("n-notifiche"), t = n ? `Notifiche, ${n} da leggere` : "Notifiche"; b.textContent = n || ""; b.classList.toggle("nascosto", !n); $("b-notifiche").setAttribute("aria-label", t); $("b-notifiche").title = t; }
+function segnaLette(messaggi){ if (messaggi[0]) { ultimaLetta = messaggi[0].quando; const m = leggiMem(); if (m) { m.notifiche_lette = ultimaLetta; scriviMem(m); } } segnaNotifiche(0); }
+async function contaNotifiche(){
+  if (!token || document.hidden) return;
+  try { const m = await leggiMessaggi(); if (token && m) segnaNotifiche(m.slice(0, 20).filter(x => x.quando > notificheLette()).length); } catch(e){}
+}
+setInterval(contaNotifiche, 120000);
+document.addEventListener("visibilitychange", contaNotifiche);
 let quale = "patrimonio";
 async function avvia(nome){
   if (!nome) { const m = leggiMem() || {}; nome = PANNELLI[m.pannello] ? m.pannello : "patrimonio"; }
@@ -321,7 +342,7 @@ async function cambia(nome){
   bottoni.forEach(b => b.disabled = true);
   try {
     await avvia(nome); app.disegna(); window.scrollTo({top:0});
-    const m = leggiMem(); if (m && nome !== "guida") { m.pannello = nome; scriviMem(m); }
+    const m = leggiMem(); if (m && !["guida", "notifiche"].includes(nome)) { m.pannello = nome; scriviMem(m); }
   } catch(e){
     if (!app) { try { await avvia(prima); app.disegna(); } catch(x){ esci(); } }
     apriModale(`<h2>Non riesco ad aprire il pannello</h2><p>${esc(spiegaErrore(e))}</p><div class="bottoni"><button class="sec" id="m-no">Chiudi</button></div>`);
@@ -330,6 +351,7 @@ async function cambia(nome){
 }
 document.querySelectorAll(".testata [data-p]").forEach(b => b.addEventListener("click", () => {
   const nome = b.dataset.p, n = app && app.daSalvare ? app.daSalvare() : 0;
+  if (nome === "notifiche" && quale === nome && app) return app.carica().then(() => { if (quale === nome && app) app.disegna(); }, () => {});  // già aperte: si rileggono
   if (nome === quale || !n) return cambia(nome);
   apriModale(`<h2>${n === 1 ? "C'è una modifica" : `Ci sono ${n} modifiche`} da convalidare</h2><p>Se cambi pannello adesso ${n === 1 ? "va persa" : "vanno perse"}.</p><div class="bottoni"><button class="ko" id="m-si">Cambia e scarta</button><button class="sec" id="m-no">Resta qui</button></div>`);
   $("m-no").onclick = chiudiModale; $("m-no").focus();
@@ -348,7 +370,7 @@ $("b-imposta").addEventListener("click", async () => {
     const ok = scriviMem({repo, scatola: await chiudi(t, p)});
     $("i-token").value = $("i-pass").value = $("i-pass2").value = "";
     if (!ok) m.innerHTML = `<div class="nota att">Funziona, ma questo browser non permette di salvare: dovrai reinserire il token la prossima volta.</div>`;
-    vista("v-pannello"); app.disegna(); contaChiavi();
+    vista("v-pannello"); app.disegna(); contaChiavi(); contaNotifiche();
   } catch(e){ token = null; m.innerHTML = `<div class="nota ko">${esc(spiegaErrore(e))}</div>`; }
 });
 $("b-entra").addEventListener("click", entra);
@@ -358,7 +380,7 @@ async function entra(){
   try { token = await apri(mem.scatola, $("e-pass").value); repo = mem.repo; }
   catch(e){ m.innerHTML = `<div class="nota ko">Password sbagliata.</div>`; return; }
   $("e-pass").value = "";
-  try { await avvia(); m.innerHTML = ""; vista("v-pannello"); app.disegna(); contaChiavi(); }
+  try { await avvia(); m.innerHTML = ""; vista("v-pannello"); app.disegna(); contaChiavi(); contaNotifiche(); }
   catch(e){ m.innerHTML = `<div class="nota ko">${esc(spiegaErrore(e))}</div>`; }
 }
 $("b-dimentica").addEventListener("click", () => {
