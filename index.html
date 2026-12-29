@@ -127,7 +127,7 @@ input.attesa,select.attesa,textarea.attesa{border-color:var(--att);box-shadow:0 
 <a class="logo" href="#" aria-label="Front’N Investment, pannello di controllo">
 <img src="img/logo.svg" alt="Front’N Investment" height="44">
 </a>
-<nav class="scegli nascosto" id="scegli" aria-label="Pannelli"><button type="button" data-p="patrimonio">Patrimonio</button><button type="button" data-p="crypto">Crypto</button><button type="button" data-p="azioni">Azioni</button><button type="button" data-p="versione-c" aria-label="Controllo versione C">Controllo<span class="lungo">&nbsp;versione C</span></button><button type="button" data-p="chiavi">Chiavi<b class="quante nascosto" id="n-chiavi"></b></button></nav>
+<nav class="scegli nascosto" id="scegli" aria-label="Pannelli"><button type="button" data-p="patrimonio">Patrimonio</button><button type="button" data-p="crypto">Crypto</button><button type="button" data-p="azioni">Azioni</button><button type="button" data-p="versione-c" aria-label="Controllo versione C">Controllo<span class="lungo">&nbsp;versione</span>&nbsp;C</button><button type="button" data-p="controllo-a">Controllo&nbsp;A</button><button type="button" data-p="chiavi">Chiavi<b class="quante nascosto" id="n-chiavi"></b></button></nav>
 <span class="spazio"></span>
 <button type="button" id="b-occhio" class="nascosto" aria-pressed="false" aria-label="Nascondi i soldi" title="Nascondi i soldi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="taglio" d="M4 4l16 16"/></svg></button>
 <button type="button" id="b-guida" class="nascosto" data-p="guida">Guida</button>
@@ -281,8 +281,8 @@ $("b-occhio").addEventListener("click", () => { mostraSoldi(!nascosti); const m 
 /* il pannello vero sta nel repository privato: si carica solo con un token valido */
 const S = {$, esc, leggiMem, scriviMem, leggiFile, scriviFile, spiegaErrore, apriModale, chiudiModale, esci, segnaChiavi, get scadenzaToken(){ return scadenzaToken; }};
 /* «casa» = Front’N Investment (pannelli e numeri); l'altro repository è quello dello script, scelto alla prima configurazione */
-const CASA = "FrontN/frontn-investment", DI_CASA = ["guida", "patrimonio", "crypto", "azioni", "chiavi"];
-const PANNELLI = {"patrimonio":["pannelli/comune.js", "pannelli/patrimonio.js"], "crypto":["pannelli/comune.js", "pannelli/crypto.js"], "azioni":["pannelli/comune.js", "pannelli/azioni.js"], "versione-c":["pannello/app.js"], "chiavi":["pannelli/chiavi-regola.js", "pannelli/chiavi.js"], "guida":["pannelli/guida.js"]};
+const CASA = "FrontN/frontn-investment", DI_CASA = ["guida", "patrimonio", "crypto", "azioni", "controllo-a", "chiavi"];
+const PANNELLI = {"patrimonio":["pannelli/comune.js", "pannelli/patrimonio.js"], "crypto":["pannelli/comune.js", "pannelli/crypto.js"], "azioni":["pannelli/comune.js", "pannelli/azioni.js"], "versione-c":["pannello/app.js"], "controllo-a":["pannelli/comune.js", "pannelli/controllo-a.js"], "chiavi":["pannelli/chiavi-regola.js", "pannelli/chiavi.js"], "guida":["pannelli/guida.js"]};
 /* il numero accanto a «Chiavi»: quante sono da aggiornare. Se non si riesce a leggerlo, il sito funziona lo stesso */
 function segnaChiavi(n){ const b = $("n-chiavi"); b.textContent = n || ""; b.classList.toggle("nascosto", !n); b.setAttribute("aria-label", n ? `${n} da aggiornare` : ""); }
 async function contaChiavi(){
