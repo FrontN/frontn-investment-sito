@@ -53,9 +53,17 @@ main{flex:1 0 auto;width:100%;max-width:1180px;margin:0 auto;padding:1.2rem 1rem
 body:has(.barra.su) .diritti{padding-bottom:6rem}
 .intro{max-width:620px;margin:1.5rem auto .5rem;text-align:center}
 @media(max-width:480px){.testata{gap:.4rem;padding-left:.8rem;padding-right:.8rem}.testata>button{padding:.3rem .55rem;font-size:.8rem}.testata>#b-tema,.testata>#b-occhio,.testata>#b-notifiche{width:36px;padding:0}.logo span{padding-left:.6rem;margin-left:0}.logo img{height:36px}.logo small{display:none}}
-/* telefoni stretti: «Guida» ed «Esci» diventano simboli, così la barra resta su una riga */
-.segno{display:none}
-@media(max-width:385px){.testata{gap:.25rem;padding-left:.6rem;padding-right:.6rem}.testata .parola{display:none}.testata .segno{display:inline}.testata>#b-guida,.testata>#b-esci-top{display:inline-flex;align-items:center;justify-content:center;width:36px;padding:0;font-size:1rem}.testata .logo img{height:31px}}
+/* Tema, Guida ed Esci: sul computer stanno in fila nella barra, sul telefono (dopo l'accesso) dentro il menu a tre righe */
+#menu{display:contents}#b-menu,#menu .parola{display:none}
+#b-occhio,#b-notifiche{order:1}#b-guida{order:2}#b-esci-top{order:3}
+@media(max-width:700px){
+.testata.dentro #b-menu{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;padding:0;order:2}
+.testata.dentro #b-menu[aria-expanded=true]{background:rgba(255,255,255,.14)}
+.testata.dentro #menu{display:none;position:absolute;top:58px;right:.8rem;z-index:8;flex-direction:column;min-width:200px;padding:.4rem;background:var(--lato2);border:1px solid rgba(255,255,255,.18);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.testata.dentro #b-menu[aria-expanded=true]+#menu{display:flex}
+.testata.dentro #menu button{display:flex;align-items:center;justify-content:flex-start;gap:.6rem;width:100%;min-height:46px;padding:.4rem .8rem;border-color:transparent;font-size:.95rem;text-align:left}
+.testata.dentro #menu .parola{display:inline}.testata.dentro #menu #b-tema{flex-direction:row-reverse;justify-content:space-between}
+}
 .intro h1{font-size:1.7rem;line-height:1.2;margin:.2rem 0 .3rem;font-weight:500}
 section#v-imposta,section#v-entra{max-width:560px;margin:0 auto}
 h1{font-weight:500}
@@ -140,11 +148,14 @@ input.attesa,select.attesa,textarea.attesa{border-color:var(--att);box-shadow:0 
 </a>
 <nav class="scegli nascosto" id="scegli" aria-label="Pannelli"><button type="button" data-p="patrimonio">Patrimonio</button><button type="button" data-p="crypto">Crypto</button><button type="button" data-p="azioni">Azioni</button><button type="button" data-p="versione-c">Controllo&nbsp;C</button><button type="button" data-p="controllo-a">Controllo&nbsp;A</button><button type="button" data-p="chiavi">Chiavi<b class="quante nascosto" id="n-chiavi"></b></button></nav>
 <span class="spazio"></span>
-<button type="button" id="b-tema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="luna" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><g class="sole"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>
 <button type="button" id="b-occhio" class="nascosto" aria-pressed="false" aria-label="Nascondi i soldi" title="Nascondi i soldi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="taglio" d="M4 4l16 16"/></svg></button>
 <button type="button" id="b-notifiche" class="nascosto" data-p="notifiche" aria-label="Notifiche" title="Notifiche"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><b class="quante nascosto" id="n-notifiche"></b></button>
-<button type="button" id="b-guida" class="nascosto" data-p="guida" aria-label="Guida"><span class="parola">Guida</span><span class="segno" aria-hidden="true">?</span></button>
-<button id="b-esci-top" class="nascosto" type="button" aria-label="Esci"><span class="parola">Esci</span><svg class="segno" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button>
+<button type="button" id="b-menu" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+<div id="menu">
+<button type="button" id="b-tema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="luna" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><g class="sole"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg><span class="parola" id="t-tema"></span></button>
+<button type="button" id="b-guida" class="nascosto" data-p="guida">Guida</button>
+<button id="b-esci-top" class="nascosto" type="button">Esci</button>
+</div>
 </header>
 <main>
 <div class="intro" id="intro">
@@ -262,7 +273,7 @@ function apriModale(h){ $("modale-dentro").innerHTML = h; $("modale").classList.
 function chiudiModale(){ $("modale").classList.remove("su"); }
 
 /* ---------------------------------------------------------- avvio */
-function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); ["b-esci-top", "b-guida", "b-occhio", "b-notifiche"].forEach(x => $(x).classList.toggle("nascosto", v !== "v-pannello")); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); window.scrollTo({top:0}); }
+function vista(v){ ["v-imposta","v-entra","v-pannello"].forEach(x => $(x).classList.toggle("nascosto", x !== v)); $("intro").classList.toggle("nascosto", v === "v-pannello"); document.querySelector(".testata").classList.toggle("dentro", v === "v-pannello"); apriMenu(false); ["b-esci-top", "b-guida", "b-occhio", "b-notifiche"].forEach(x => $(x).classList.toggle("nascosto", v !== "v-pannello")); $("scegli").classList.toggle("nascosto", v !== "v-pannello"); window.scrollTo({top:0}); }
 /* «Nascondi i soldi»: copre con dei puntini importi e quantità scritti nei pannelli; percentuali e prezzi di mercato senza valuta
    restano. Un osservatore copre anche quello che i pannelli scrivono dopo (grafico, «Aggiorna»), prima che si veda. */
 const IMPORTO = /(?:[+−-]\s?)?\d[\d.]*(?:,\d+)?(\s?)(€|\$|£|p(?![\wÀ-ú])|quote|(?!UTC)[A-Z]{2,6}(?![\w-]))/g;
@@ -290,7 +301,12 @@ function mostraSoldi(nascondi){
   const b = $("b-occhio"), t = nascosti ? "Mostra i soldi" : "Nascondi i soldi";
   b.setAttribute("aria-pressed", nascosti); b.setAttribute("aria-label", t); b.title = t;
 }
-function dicituraTema(){ const b = $("b-tema"), t = document.documentElement.dataset.tema === "scuro" ? "Passa alla versione chiara" : "Passa alla versione scura"; b.setAttribute("aria-label", t); b.title = t; }
+function dicituraTema(){ const b = $("b-tema"), t = document.documentElement.dataset.tema === "scuro" ? "Passa alla versione chiara" : "Passa alla versione scura"; b.setAttribute("aria-label", t); b.title = t; $("t-tema").textContent = t.replace("Passa alla v", "V"); }
+/* il menu del telefono: si chiude scegliendo una voce, toccando fuori o con Esc */
+function apriMenu(si){ $("b-menu").setAttribute("aria-expanded", si); }
+$("b-menu").addEventListener("click", () => apriMenu($("b-menu").getAttribute("aria-expanded") !== "true"));
+document.addEventListener("click", e => { if (!e.target.closest("#b-menu")) apriMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("b-menu").getAttribute("aria-expanded") === "true") { apriMenu(false); $("b-menu").focus(); } });
 $("b-tema").addEventListener("click", () => { const t = document.documentElement.dataset.tema === "scuro" ? "chiaro" : "scuro"; try { localStorage.setItem("fn-tema", t); } catch(e){} mettiTema(t); dicituraTema(); });
 sistemaScuro.addEventListener("change", () => { if (!temaScelto()) { mettiTema(); dicituraTema(); } });
 dicituraTema();
